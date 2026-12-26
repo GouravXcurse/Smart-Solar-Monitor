@@ -1,0 +1,15 @@
+SmartSolar/secrets.h
+.env*
+*.pem
+*.key
+*.bin
+*.elf
+*.map
+*.bak
+.esp32fs-backup/
+esp32-studio.json
+__pycache__/
+build/
+.vscode/
+.DS_Store
+Thumbs.db
