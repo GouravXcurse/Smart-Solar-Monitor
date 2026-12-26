@@ -1,0 +1,35 @@
+name: ESP32 firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ['SmartSolar/**', 'dashboard/**', 'tools/embed_dashboard.py', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Check embedded dashboard
+        run: |
+          python3 tools/embed_dashboard.py
+          git diff --exit-code -- SmartSolar/dashboard.h
+      - name: Install ESP32 board and sensor dependencies
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@4.0.0
+          arduino-cli lib install "Adafruit Unified Sensor@1.1.15" "DHT sensor library@1.4.7"
+      - name: Compile for ESP32 Dev Module with temporary test configuration
+        run: |
+          sed "s/AP_PASSWORD\[\] = \"\"/AP_PASSWORD[] = \"$(openssl rand -hex 16)\"/" SmartSolar/secrets.h.example > SmartSolar/secrets.h
+          arduino-cli compile --fqbn esp32:esp32:esp32 --jobs 2 SmartSolar
