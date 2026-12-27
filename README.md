@@ -1,5 +1,7 @@
 # SmartSolar · ESP32 Solar Power Monitor
 
+[![ESP32 firmware](https://github.com/GouravXcurse/Smart-Solar-Monitor/actions/workflows/firmware.yml/badge.svg)](https://github.com/GouravXcurse/Smart-Solar-Monitor/actions/workflows/firmware.yml)
+
 A local energy dashboard for comparing solar input with load consumption. An ESP32 reads two INA219 meters on separate I²C buses, drives a 16×2 LCD and serves a browser dashboard over Wi-Fi. The dashboard runs without a cloud account.
 
 **[Interactive portfolio model](https://gouravxcurse-portfolio.vercel.app/projects/smart-solar-monitor)** · [Dashboard preview](preview.html) · [Firmware](SmartSolar/SmartSolar.ino) · [HTTP API](#http-api)
@@ -91,4 +93,15 @@ The ESP32 serves the generated `SmartSolar/dashboard.h` from flash. The standalo
 
 The offline dashboard was checked in Chrome at 1440 px and 390 px. Sample readings rendered, the daily table populated seven rows and the live CSV button downloaded a file. Physical hardware, sensor calibration and electrical performance have not been verified here.
 
-The local ESP32 toolchain stalled during dependency detection. Firmware compilation remains unverified.
+### ESP32 firmware
+
+[Verified build log](https://github.com/GouravXcurse/Smart-Solar-Monitor/actions/runs/52073505502) · [Latest build](https://github.com/GouravXcurse/Smart-Solar-Monitor/actions/workflows/firmware.yml)
+
+GitHub Actions compiled the sketch for `esp32:esp32:esp32` (ESP32 Dev Module) on Linux with Arduino-ESP32 4.0.0 and a temporary access-point password. The build also regenerated the dashboard header and confirmed that it matched the committed copy byte for byte.
+
+| Build metric | Used | Available after build |
+| --- | ---: | ---: |
+| Application partition | 1,230,226 bytes (93%) | 80,494 bytes |
+| Global variables in RAM | 70,396 bytes (21%) | 257,284 bytes |
+
+These figures apply to the linked build and its partition layout. The application partition has about 79 KiB of headroom. Check the build report when expanding the embedded dashboard. Runtime heap usage and sensor behavior require separate tests on a board.
